@@ -32,15 +32,15 @@ STRINGS = {
         'off_msg': "⚠️ <b>Sorry!</b> Currently Gmail tasks are temporarily closed by Admin."
     },
     'BN': {
-        'start': "👋 <b>স্বাগতম {name}!</b>\nসহজ কিছু কাজ সম্পন্ন করে আয় করা শুরু করুন।",
+        'start': "👋 <b>স্বাগতম {name}!</b>\nসহজ কিছু কাজ সম্পন্ন করে আয় করা শুরু করুন।",
         'reg': "➕ Register Account", 'prof': "📂 প্রোফাইল", 'bal': "💰 ব্যালেন্স",
         'ref': "👥 রেফারেল", 'set': "⚙️ সেটিংস", 'sup': "💬 সাপোর্ট", 'with': "💸 টাকা তুলুন",
-        'profile_info': "👤 <b>প্রোফাইল:</b>\n\n🆔 আইডি: <code>{uid}</code>\n📅 জয়েন: {date}\n📊 কাজ: {done}টি সম্পন্ন",
+        'profile_info': "👤 <b>প্রোফাইল:</b>\n\n🆔 আইডি: <code>{uid}</code>\n📅 জয়েন: {date}\n📊 কাজ: {done}টি সম্পন্ন",
         'balance_info': "💰 <b>আপনার ব্যালেন্স:</b>\n\n💵 মূল ব্যালেন্স: {bal} টাকা\n⏳ পেন্ডিং: {hold} টাকা",
         'refer_info': "👥 <b>রেফারেল প্রোগ্রাম:</b>\n\n🔗 লিংক: <code>https://t.me/{bot_user}?start={uid}</code>\n🎁 বোনাস: আপনার রেফার করা ইউজারের প্রতি টাস্ক অ্যাপ্রুভ হলে পাবেন ২.৫ টাকা।",
-        'force_msg': "👋 Hey, <b>{name}</b> আপনাকে স্বাগতম!\n🔴 সমস্ত আপডেট পেতে আমাদের চ্যানেলে জয়েন করুন।",
+        'force_msg': "👋 Hey, <b>{name}</b> আপনাকে স্বাগতম!\n🔴 সমস্ত আপডেট পেতে আমাদের চ্যানেলে জয়েন করুন।",
         'set_msg': "⚙️ <b>সেটিংস:</b>\nনিচ থেকে আপনার পছন্দের ভাষা নির্বাচন করুন।",
-        'off_msg': "⚠️ <b>দুঃখিত!</b> বর্তমানে অ্যাডমিন কর্তৃক জিমেইল এর কাজ সাম্যিকভাবে বন্ধ রাখা হয়েছে।"
+        'off_msg': "⚠️ <b>দুঃখিত!</b> বর্তমানে অ্যাডমিন কর্তৃক জিমেইল এর কাজ সাম্যিকভাবে বন্ধ রাখা হয়েছে।"
     }
 }
 
@@ -126,7 +126,7 @@ def admin_settings_inline():
     kb = types.InlineKeyboardMarkup(row_width=1)
     kb.add(
         types.InlineKeyboardButton(f"জিমেইল কাজ: {status_emoji}", callback_data="toggle_bot"),
-        types.InlineKeyboardButton(f"💰 টাস্ক রিওয়ার্ড ({conf['task_reward']}৳)", callback_data="change_task_reward"),
+        types.InlineKeyboardButton(f"💰 টাস্ক রিওয়ার্ড ({conf['task_reward']}৳)", callback_data="change_task_reward"),
         types.InlineKeyboardButton(f"🎁 রেফার বোনাস ({conf['ref_bonus']}৳)", callback_data="change_ref_bonus"),
         types.InlineKeyboardButton(f"💸 সর্বনিম্ন উত্তোলন ({conf['min_withdraw']}৳)", callback_data="change_min_withdraw")
     )
@@ -135,7 +135,7 @@ def admin_settings_inline():
 # ==================== হ্যান্ডলারস ====================
 @bot.message_handler(commands=['start'])
 def start(m):
-    bot.clear_step_handler_by_chat_id(m.chat.id) # ক্লিয়ার স্টেপ যাতে বাটন লক না হয়
+    bot.clear_step_handler_by_chat_id(m.chat.id) 
     uid, uname = m.chat.id, m.from_user.first_name
     user = query_db("SELECT * FROM users WHERE uid=?", (uid,), one=True)
     if not user:
@@ -159,9 +159,8 @@ def router(m):
     uid = m.chat.id
     user = query_db("SELECT * FROM users WHERE uid=?", (uid,), one=True)
     if not user: return
-    if user['status'] == 'Banned': return bot.send_message(uid, "🚫 আপনি ব্যান হয়েছেন।")
+    if user['status'] == 'Banned': return bot.send_message(uid, "🚫 আপনি ব্যান হয়েছেন।")
 
-    # যদি মেনু বাটনে ক্লিক করে তবে আগের স্টেপ ক্লিয়ার হবে
     all_buttons = []
     for lang in STRINGS:
         all_buttons.extend(STRINGS[lang].values())
@@ -223,7 +222,7 @@ def router(m):
         )
         kb = types.InlineKeyboardMarkup().row(
             types.InlineKeyboardButton("📤 সাবমিট করুন", callback_data=f"submit_task|{email_prefix}@gmail.com|{password}"),
-            types.InlineKeyboardButton("❌ ক্যানসেল করুন", callback_data="cancel_task")
+            types.InlineKeyboardButton("❌ ক্যানсел করুন", callback_data="cancel_task")
         )
         bot.send_message(uid, msg_text, reply_markup=kb)
 
@@ -236,7 +235,7 @@ def router(m):
         bot.send_message(uid, L['refer_info'].format(bot_user=bot_user, uid=uid))
     elif m.text == L['with']:
         min_w = query_db("SELECT min_withdraw FROM config", one=True)['min_withdraw']
-        if user['balance'] < min_w: return bot.send_message(uid, f"❌ নূন্যতম {min_w} টাকা প্রয়োজন।")
+        if user['balance'] < min_w: return bot.send_message(uid, f"❌ নূন্যতম {min_w} টাকা প্রয়োজন।")
         msg = bot.send_message(uid, "📱 আপনার ১১ অক্ষরের বিকাশ নম্বরটি দিন:")
         bot.register_next_step_handler(msg, withdraw_step_1)
     elif m.text == L['set']:
@@ -248,7 +247,6 @@ def router(m):
 
 # ==================== উইথড্র লজিক ====================
 def withdraw_step_1(m):
-    # যদি ইউজার নম্বর না দিয়ে অন্য কোনো মেনু বাটনে ক্লিক করে
     all_buttons = []
     for lang in STRINGS:
         all_buttons.extend(STRINGS[lang].values())
@@ -263,7 +261,6 @@ def withdraw_step_1(m):
     bot.register_next_step_handler(msg, withdraw_step_2, num)
 
 def withdraw_step_2(m, num):
-    # যদি ইউজার টাকা না লিখে মেনু বাটনে ক্লিক করে
     all_buttons = []
     for lang in STRINGS:
         all_buttons.extend(STRINGS[lang].values())
@@ -276,7 +273,7 @@ def withdraw_step_2(m, num):
         if amt > user['balance']: return bot.send_message(m.chat.id, "❌ পর্যাপ্ত ব্যালেন্স নেই।")
         query_db("INSERT INTO withdraws (uid, amount, number) VALUES (?, ?, ?)", (m.chat.id, amt, num), commit=True)
         query_db("UPDATE users SET balance = balance - ? WHERE uid = ?", (amt, m.chat.id), commit=True)
-        bot.send_message(m.chat.id, "✅ উত্তোলনের অনুরোধ সফল হয়েছে। অ্যাডমিন চেক করে টাকা পাঠিয়ে দিবে।")
+        bot.send_message(m.chat.id, "✅ উত্তোলনের অনুরোধ সফল হয়েছে। অ্যাডমিন চেক করে টাকা পাঠিয়ে দিবে।")
     except: bot.send_message(m.chat.id, "❌ ভুল ইনপুট।")
 
 # ==================== কলব্যাক হ্যান্ডলার ====================
@@ -293,7 +290,7 @@ def handle_callbacks(c):
             bot.edit_message_reply_markup(uid, c.message.id, reply_markup=admin_settings_inline())
 
         elif c.data == "change_task_reward":
-            msg = bot.send_message(uid, "🔢 নতুন টাস্ক রিওয়ার্ড (টাকা) লিখুন:")
+            msg = bot.send_message(uid, "🔢 নতুন টাস্ক রিওয়ার্ড (টাকা) লিখুন:")
             bot.register_next_step_handler(msg, lambda m: update_config_field(m, 'task_reward'))
             bot.answer_callback_query(c.id)
 
@@ -331,7 +328,7 @@ def handle_callbacks(c):
                 if user_data and user_data['referred_by'] != 0:
                     query_db("UPDATE users SET balance = balance + 2.5 WHERE uid = ?", (user_data['referred_by'],), commit=True)
                 bot.edit_message_text(f"✅ টাস্ক #{tid} অনুমোদিত।", uid, c.message.id)
-                bot.send_message(task['uid'], f"✅ আপনার টাস্ক অনুমোদিত হয়েছে! {task['reward_amt']}৳ মূল ব্যালেন্সে যোগ হয়েছে।")
+                bot.send_message(task['uid'], f"✅ আপনার টাস্ক অনুমোদিত হয়েছে! {task['reward_amt']}৳ মূল ব্যালেন্সে যোগ হয়েছে।")
             bot.answer_callback_query(c.id)
             
         elif c.data.startswith("t_rej_"):
@@ -340,18 +337,17 @@ def handle_callbacks(c):
             if task and task['status'] == 'Pending':
                 query_db("UPDATE users SET hold = hold - ? WHERE uid = ?", (task['reward_amt'], task['uid']), commit=True)
                 query_db("UPDATE tasks SET status='Rejected' WHERE tid=?", (tid,), commit=True)
-                bot.edit_message_text(f"❌ টাস্ক #{tid} রিজেক্ট করা হয়েছে।", uid, c.message.id)
-                bot.send_message(task['uid'], "❌ দুঃখিত, আপনার জিমেইল টাস্কটি রিজেক্ট করা হয়েছে।")
+                bot.edit_message_text(f"❌ টাস্ক #{tid} রিজেক্ট করা হয়েছে।", uid, c.message.id)
+                bot.send_message(task['uid'], "❌ দুঃখিত, আপনার জিমেইল টাস্কটি রিজেক্ট করা হয়েছে।")
             bot.answer_callback_query(c.id)
 
-        # উত্তোলন সফল মেসেজ ফিক্স
         elif c.data.startswith("pay_done_"):
             wid = c.data.split("_")[2]
             w_info = query_db("SELECT * FROM withdraws WHERE wid=?", (wid,), one=True)
             if w_info and w_info['status'] == 'Pending':
                 query_db("UPDATE withdraws SET status='Paid' WHERE wid=?", (wid,), commit=True)
-                bot.edit_message_text(f"✅ উইথড্র #{wid} পেইড করা হয়েছে।", uid, c.message.id)
-                bot.send_message(w_info['uid'], f"✅ অভিনন্দন! আপনার {w_info['amount']}৳ উইথড্র সফলভাবে বিকাশ করা হয়েছে।")
+                bot.edit_message_text(f"✅ উইথড্র #{wid} পেইড করা হয়েছে।", uid, c.message.id)
+                bot.send_message(w_info['uid'], f"✅ অভিনন্দন! আপনার {w_info['amount']}৳ উইথড্র সফলভাবে বিকাশ করা হয়েছে।")
             bot.answer_callback_query(c.id, "পেইড সফল!")
 
         elif c.data.startswith("pay_fail_"):
@@ -360,8 +356,8 @@ def handle_callbacks(c):
             if w_info and w_info['status'] == 'Pending':
                 query_db("UPDATE users SET balance = balance + ? WHERE uid = ?", (w_info['amount'], w_info['uid']), commit=True)
                 query_db("UPDATE withdraws SET status='Rejected' WHERE wid=?", (wid,), commit=True)
-                bot.edit_message_text(f"❌ উইথড্র #{wid} রিজেক্ট করা হয়েছে এবং টাকা ফেরত দেওয়া হয়েছে।", uid, c.message.id)
-                bot.send_message(w_info['uid'], f"❌ আপনার {w_info['amount']}৳ উইথড্র রিকোয়েস্ট রিজেক্ট করা হয়েছে। টাকা ব্যালেন্সে ফেরত দেওয়া হয়েছে।")
+                bot.edit_message_text(f"❌ উইথড্র #{wid} রিজেক্ট করা হয়েছে এবং টাকা ফেরত দেওয়া হয়েছে।", uid, c.message.id)
+                bot.send_message(w_info['uid'], f"❌ আপনার {w_info['amount']}৳ উইথড্র রিকোয়েস্ট রিজেক্ট করা হয়েছে। টাকা ব্যালেন্সে ফেরত দেওয়া হয়েছে।")
             bot.answer_callback_query(c.id)
 
     if c.data.startswith("submit_task"):
@@ -371,7 +367,7 @@ def handle_callbacks(c):
         rem_time = 30 - (current_ts - last_sub)
         
         if rem_time > 0:
-            return bot.answer_callback_query(c.id, f"⏳ দয়া করে {int(rem_time)} সেকেন্ড অপেক্ষা করুন।", show_alert=True)
+            return bot.answer_callback_query(c.id, f"⏳ দয়া করে {int(rem_time)} সেকেন্ড অপেক্ষা করুন।", show_alert=True)
         
         parts = c.data.split("|")
         conf = query_db("SELECT task_reward FROM config WHERE id=1", one=True)
@@ -382,18 +378,18 @@ def handle_callbacks(c):
         
         query_db("UPDATE users SET hold = hold + ?, last_submit = ? WHERE uid = ?", (conf['task_reward'], current_ts, uid), commit=True)
         query_db("INSERT INTO tasks (uid, details, reward_amt) VALUES (?, ?, ?)", (uid, admin_details, conf['task_reward']), commit=True)
-        bot.edit_message_text("✅ <b>সাবমিট সফল!</b> টাকা পেন্ডিং ব্যালেন্সে যোগ হয়েছে।", uid, c.message.id)
+        bot.edit_message_text("✅ <b>সাবমিট সফল!</b> টাকা পেন্ডিং ব্যালেন্সে যোগ হয়েছে।", uid, c.message.id)
         bot.send_message(ADMIN_ID, f"🔔 <b>নতুন টাস্ক!</b> ইউজার: <code>{uid}</code>")
 
     elif c.data.startswith("lang_"):
         new_lang = c.data.split("_")[1]
         query_db("UPDATE users SET lang=? WHERE uid=?", (new_lang, uid), commit=True)
         bot.answer_callback_query(c.id, f"ভাষা: {new_lang}")
-        bot.send_message(uid, "✅ সেটিংস আপডেট হয়েছে!", reply_markup=main_kb(uid))
+        bot.send_message(uid, "✅ সেটিংস আপডেট হয়েছে!", reply_markup=main_kb(uid))
 
     elif c.data == "check_joined":
-        if is_subscribed(uid): bot.send_message(uid, "✅ জয়েন করেছেন!", reply_markup=main_kb(uid))
-        else: bot.answer_callback_query(c.id, "❌ জয়েন করেননি!", show_alert=True)
+        if is_subscribed(uid): bot.send_message(uid, "✅ জয়েন করেছেন!", reply_markup=main_kb(uid))
+        else: bot.answer_callback_query(c.id, "❌ জয়েন করেননি!", show_alert=True)
 
     elif c.data == "cancel_task":
         bot.delete_message(uid, c.message.id)
@@ -401,7 +397,7 @@ def handle_callbacks(c):
 # ==================== অ্যাডমিন ফাংশনসমূহ ====================
 def manage_user_step(m):
     user = query_db("SELECT * FROM users WHERE uid=?", (m.text,), one=True)
-    if not user: return bot.send_message(ADMIN_ID, "❌ ইউজার পাওয়া যায়নি।")
+    if not user: return bot.send_message(ADMIN_ID, "❌ ইউজার পাওয়া যায়নি।")
     kb = types.InlineKeyboardMarkup().add(
         types.InlineKeyboardButton("➕ টাকা যোগ", callback_data=f"u_add_{m.text}"),
         types.InlineKeyboardButton("🚫 ব্যান/আনব্যান", callback_data=f"u_ban_{m.text}")
@@ -412,14 +408,14 @@ def update_config_field(m, field):
     try:
         val = float(m.text)
         query_db(f"UPDATE config SET {field}=? WHERE id=1", (val,), commit=True)
-        bot.send_message(ADMIN_ID, f"✅ সফলভাবে {field} আপডেট হয়েছে!")
+        bot.send_message(ADMIN_ID, f"✅ সফলভাবে {field} আপডেট হয়েছে!")
     except: bot.send_message(ADMIN_ID, "❌ শুধুমাত্র সংখ্যা দিন।")
 
 def process_manual_add(m, target_uid):
     try:
         amt = float(m.text)
         query_db("UPDATE users SET balance = balance + ? WHERE uid = ?", (amt, target_uid), commit=True)
-        bot.send_message(ADMIN_ID, "✅ টাকা যোগ করা হয়েছে।")
+        bot.send_message(ADMIN_ID, "✅ টাকা যোগ করা হয়েছে।")
         bot.send_message(target_uid, f"🎁 অ্যাডমিন আপনার ব্যালেন্সে {amt}৳ যোগ করেছে।")
     except: bot.send_message(ADMIN_ID, "❌ ভুল ইনপুট।")
 
@@ -430,6 +426,24 @@ def process_broadcast(m):
         except: pass
     bot.send_message(ADMIN_ID, "✅ ব্রডকাস্ট সম্পন্ন!")
 
+# ==================== Render ফ্রি হোস্ট ফিক্স ====================
 if __name__ == "__main__":
+    import os
     print("Bot is running...")
+    
+    # একটি ফেক ওয়েব সার্ভার ব্যাকগ্রাউন্ডে চালু করা যেন Render পোর্ট এরর না দেয়
+    from threading import Thread
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    
+    class SimpleHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"Bot is alive!")
+            
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(('0.0.0.0', port), SimpleHandler)
+    Thread(target=server.serve_forever, daemon=True).start()
+    
+    # আপনার বটের মেইন পোলিং রান করা
     bot.infinity_polling()
